@@ -1,4 +1,4 @@
-"""Group 1: additive noise. Parameters from variant 2."""
+"""Additive noise."""
 
 import numpy as np
 
