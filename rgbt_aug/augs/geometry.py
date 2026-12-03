@@ -48,5 +48,7 @@ class AffineBase(Augmentation):
 class HorizontalFlip(AffineBase):
     """Mirror around the vertical axis."""
 
+    NUMBER = 14
+
     def matrix(self, params, w, h):
         return np.array([[-1, 0, w], [0, 1, 0], [0, 0, 1]], dtype=np.float64)

@@ -6,9 +6,13 @@ import numpy as np
 
 from .types import Sample
 
+REGISTRY: dict[str, type] = {}
+
 
 class Augmentation:
     """Base class.
+
+    Subclasses with NUMBER set are added to REGISTRY on import.
 
     PARAMS: name -> (low, high) sampled uniformly (ints if both ends are ints),
     a list of choices, or a fixed value.
@@ -21,9 +25,15 @@ class Augmentation:
     """
 
     PARAMS: dict[str, Any] = {}
+    NUMBER = None  # number of the algorithm in the assignment
     KIND = "photometric"
     MODALITIES = ("rgb", "ir")
     AFFECTS_BOXES = False
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        if cls.NUMBER is not None:
+            REGISTRY[cls.__name__] = cls
 
     def __init__(self, p: float = 1.0, modalities=None, **params):
         self.p = p
@@ -73,6 +83,7 @@ class Augmentation:
         doc = (type(self).__doc__ or "").strip()
         return {
             "class": type(self).__name__,
+            "number": self.NUMBER,
             "kind": self.KIND,
             "params": {k: list(v) if isinstance(v, tuple) else v for k, v in self.ranges.items()},
             "p": self.p,

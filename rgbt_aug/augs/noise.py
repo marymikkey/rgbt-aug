@@ -11,6 +11,7 @@ class GaussianNoise(Augmentation):
     sigma_rgb in DN (0..255), sigma_ir in percent of the 0..255 range.
     """
 
+    NUMBER = 1
     PARAMS = {"sigma_rgb": (3.0, 12.0), "sigma_ir": (1.0, 3.0)}
 
     def apply_image(self, img, params, rng, modality):
