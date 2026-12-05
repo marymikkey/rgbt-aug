@@ -82,3 +82,14 @@ def bilateral(img: np.ndarray, radius: int, sigma_s: float, sigma_r: float) -> n
             num += shifted * (wgt[..., None] if x.ndim == 3 else wgt)
             den += wgt
     return num / (den[..., None] if x.ndim == 3 else den)
+
+
+SOBEL_X = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=np.float64)
+PREWITT_X = np.array([[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]], dtype=np.float64)
+
+
+def gradient_magnitude(x: np.ndarray, operator: str = "sobel") -> np.ndarray:
+    kx = SOBEL_X if operator == "sobel" else PREWITT_X
+    gx = conv2d(x, kx)
+    gy = conv2d(x, kx.T)
+    return np.hypot(gx, gy)

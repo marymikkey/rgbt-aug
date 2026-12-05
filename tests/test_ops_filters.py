@@ -39,3 +39,7 @@ def test_bilateral_keeps_edge():
     step[:, 10:] = 200.0
     out = F.bilateral(step, 3, 10, 10)
     assert out[:, :9].max() < 5 and out[:, 11:].min() > 195
+def test_sobel_matches_cv2():
+    gx = cv2.Sobel(IMG, cv2.CV_64F, 1, 0, ksize=3, borderType=cv2.BORDER_REFLECT_101)
+    gy = cv2.Sobel(IMG, cv2.CV_64F, 0, 1, ksize=3, borderType=cv2.BORDER_REFLECT_101)
+    assert np.abs(F.gradient_magnitude(IMG, "sobel") - np.hypot(gx, gy)).max() < 1e-9
