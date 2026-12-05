@@ -1,0 +1,26 @@
+"""NumPy helpers checked against OpenCV (allowed for verification)."""
+
+import cv2
+import numpy as np
+
+from rgbt_aug.ops import filters as F
+
+IMG = np.random.default_rng(0).integers(0, 256, (60, 70)).astype(np.float64)
+
+
+def test_box_blur_matches_cv2():
+    ref = cv2.blur(IMG, (3, 3), borderType=cv2.BORDER_REFLECT_101)
+    assert np.abs(F.box_blur(IMG, 3) - ref).max() < 1e-9
+
+
+def test_gaussian_blur_matches_cv2():
+    sigma = 1.3
+    r = int(np.ceil(3 * sigma))
+    ref = cv2.GaussianBlur(IMG, (2 * r + 1, 2 * r + 1), sigma, borderType=cv2.BORDER_REFLECT_101)
+    assert np.abs(F.gaussian_blur(IMG, sigma) - ref).max() < 1e-6
+
+
+def test_conv2d_identity():
+    k = np.zeros((3, 3))
+    k[1, 1] = 1
+    assert np.allclose(F.conv2d(IMG, k), IMG)
