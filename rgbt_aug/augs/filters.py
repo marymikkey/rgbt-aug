@@ -22,3 +22,13 @@ class GaussianFilter(Augmentation):
 
     def apply_image(self, img, params, rng, modality):
         return to_uint8(F.per_channel(F.gaussian_blur, img.astype(float), params["sigma"]))
+
+
+class MedianFilter(Augmentation):
+    """Median filter 3x3."""
+
+    NUMBER = 6
+    PARAMS = {"size": 3}
+
+    def apply_image(self, img, params, rng, modality):
+        return to_uint8(F.per_channel(F.median_filter, img.astype(float), params["size"]))

@@ -52,3 +52,10 @@ def gaussian_blur(x: np.ndarray, sigma: float) -> np.ndarray:
 def box_blur(x: np.ndarray, size: int) -> np.ndarray:
     k = np.full(size, 1.0 / size)
     return conv_separable(x, k, k)
+
+
+def median_filter(x: np.ndarray, size: int = 3) -> np.ndarray:
+    r = size // 2
+    xp = np.pad(x, r, mode="reflect")
+    win = sliding_window_view(xp, (size, size)).reshape(x.shape[0], x.shape[1], -1)
+    return np.median(win, axis=-1)

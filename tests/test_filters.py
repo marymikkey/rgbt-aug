@@ -2,6 +2,7 @@ import numpy as np
 
 from rgbt_aug import Box, Compose, Sample
 from rgbt_aug.augs import GaussianFilter, MeanFilter
+from rgbt_aug.augs import MedianFilter
 
 
 def make_sample(w=96, h=80):
@@ -39,3 +40,11 @@ def test_mean_filter():
 def test_gaussian_filter():
     s, out = check_common(GaussianFilter)
     assert out.ir.std() < s.ir.std()
+
+
+def test_median_filter_removes_salt():
+    s = make_sample()
+    s.ir[40, 40] = 255
+    out = Compose([MedianFilter()])(s, 0)
+    assert out.ir[40, 40] < 255
+    check_common(MedianFilter)

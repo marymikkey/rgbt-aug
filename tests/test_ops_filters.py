@@ -24,3 +24,8 @@ def test_conv2d_identity():
     k = np.zeros((3, 3))
     k[1, 1] = 1
     assert np.allclose(F.conv2d(IMG, k), IMG)
+def test_median_matches_cv2_inside():
+    u8 = IMG.astype(np.uint8)
+    ref = cv2.medianBlur(u8, 3).astype(float)
+    ours = F.median_filter(u8.astype(float), 3)
+    assert np.array_equal(ours[1:-1, 1:-1], ref[1:-1, 1:-1])
