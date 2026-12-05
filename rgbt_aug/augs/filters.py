@@ -32,3 +32,13 @@ class MedianFilter(Augmentation):
 
     def apply_image(self, img, params, rng, modality):
         return to_uint8(F.per_channel(F.median_filter, img.astype(float), params["size"]))
+
+
+class BilateralFilter(Augmentation):
+    """Bilateral filter: edge-preserving smoothing, range weight on luminance."""
+
+    NUMBER = 15
+    PARAMS = {"radius": (3, 7), "sigma_s": (10.0, 50.0), "sigma_r": (10.0, 50.0)}
+
+    def apply_image(self, img, params, rng, modality):
+        return to_uint8(F.bilateral(img, params["radius"], params["sigma_s"], params["sigma_r"]))

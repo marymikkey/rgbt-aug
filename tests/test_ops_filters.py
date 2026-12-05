@@ -29,3 +29,13 @@ def test_median_matches_cv2_inside():
     ref = cv2.medianBlur(u8, 3).astype(float)
     ours = F.median_filter(u8.astype(float), 3)
     assert np.array_equal(ours[1:-1, 1:-1], ref[1:-1, 1:-1])
+def test_bilateral_flat_image_unchanged():
+    flat = np.full((20, 20, 3), 77.0)
+    assert np.allclose(F.bilateral(flat, 3, 10, 10), 77.0)
+
+
+def test_bilateral_keeps_edge():
+    step = np.zeros((20, 20))
+    step[:, 10:] = 200.0
+    out = F.bilateral(step, 3, 10, 10)
+    assert out[:, :9].max() < 5 and out[:, 11:].min() > 195

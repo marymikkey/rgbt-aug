@@ -59,3 +59,26 @@ def median_filter(x: np.ndarray, size: int = 3) -> np.ndarray:
     xp = np.pad(x, r, mode="reflect")
     win = sliding_window_view(xp, (size, size)).reshape(x.shape[0], x.shape[1], -1)
     return np.median(win, axis=-1)
+
+
+def bilateral(img: np.ndarray, radius: int, sigma_s: float, sigma_r: float) -> np.ndarray:
+    """Bilateral filter; the range weight is computed on luminance and shared by channels."""
+    x = img.astype(np.float64)
+    guide = luma(x)
+    h, w = guide.shape
+    pad = ((radius, radius), (radius, radius)) + (((0, 0),) if x.ndim == 3 else ())
+    xp = np.pad(x, pad, mode="reflect")
+    gp = np.pad(guide, radius, mode="reflect")
+    num = np.zeros_like(x)
+    den = np.zeros((h, w))
+    for dy in range(-radius, radius + 1):
+        for dx in range(-radius, radius + 1):
+            if dx * dx + dy * dy > radius * radius:
+                continue
+            ws = np.exp(-(dx * dx + dy * dy) / (2 * sigma_s ** 2))
+            g = gp[radius + dy:radius + dy + h, radius + dx:radius + dx + w]
+            wgt = ws * np.exp(-((g - guide) ** 2) / (2 * sigma_r ** 2))
+            shifted = xp[radius + dy:radius + dy + h, radius + dx:radius + dx + w]
+            num += shifted * (wgt[..., None] if x.ndim == 3 else wgt)
+            den += wgt
+    return num / (den[..., None] if x.ndim == 3 else den)

@@ -3,6 +3,7 @@ import numpy as np
 from rgbt_aug import Box, Compose, Sample
 from rgbt_aug.augs import GaussianFilter, MeanFilter
 from rgbt_aug.augs import MedianFilter
+from rgbt_aug.augs import BilateralFilter
 
 
 def make_sample(w=96, h=80):
@@ -48,3 +49,7 @@ def test_median_filter_removes_salt():
     out = Compose([MedianFilter()])(s, 0)
     assert out.ir[40, 40] < 255
     check_common(MedianFilter)
+
+
+def test_bilateral_filter():
+    check_common(BilateralFilter, radius=(3, 3))
