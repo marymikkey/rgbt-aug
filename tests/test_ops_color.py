@@ -17,3 +17,13 @@ def test_luminance_matches_cv2_gray():
     rgb = rng.integers(0, 256, (20, 20, 3)).astype(np.uint8)
     ref = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(float)
     assert np.abs(C.luminance(rgb) - ref).max() <= 1.0
+def test_equalize_close_to_cv2():
+    u8 = rng.integers(0, 256, (60, 70)).astype(np.uint8)
+    ref = cv2.equalizeHist(u8).astype(float)
+    assert np.abs(C.equalize(u8.astype(float)) - ref).max() <= 1.0
+
+
+def test_clahe_close_to_cv2():
+    img = cv2.GaussianBlur(rng.integers(0, 80, (128, 128)).astype(np.uint8), (0, 0), 3)
+    ref = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(img).astype(float)
+    assert np.abs(C.clahe(img.astype(float), 8, 2.0) - ref).mean() < 4.0

@@ -1,0 +1,31 @@
+"""Histogram equalization, statistical colour correction, YIQ, Gray/Binary,
+colour restoration.
+"""
+
+import numpy as np
+
+from ..base import Augmentation, to_uint8
+from ..ops import color as C
+
+
+class HistEqualization(Augmentation):
+    """Histogram equalization: RGB on Y (YIQ), IR on intensity.
+
+    mode "global" or "clahe" (local, tiles 8x8, clip 2.0 - extension of the group).
+    """
+
+    NUMBER = 7
+    PARAMS = {"mode": ["global", "clahe"], "tiles": 8, "clip": 2.0}
+
+    def _eq(self, ch, params):
+        if params["mode"] == "clahe":
+            return C.clahe(ch, params["tiles"], params["clip"])
+        return C.equalize(ch)
+
+    def apply_image(self, img, params, rng, modality):
+        x = img.astype(np.float64)
+        if x.ndim == 2:
+            return to_uint8(self._eq(x, params))
+        yiq = C.rgb_to_yiq(x)
+        yiq[..., 0] = self._eq(yiq[..., 0], params)
+        return to_uint8(C.yiq_to_rgb(yiq))
