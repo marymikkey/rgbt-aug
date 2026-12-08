@@ -43,3 +43,21 @@ class YIQAugment(Augmentation):
         yiq[..., 0] += params["y_lift"]
         yiq[..., 1:] *= params["iq_scale"]
         return to_uint8(C.yiq_to_rgb(yiq))
+
+
+class GrayBinary(Augmentation):
+    """RGB -> Gray or RGB -> Binary (Otsu threshold) to isolate the silhouette.
+
+    The output keeps three channels so the RGB slot stays HxWx3.
+    """
+
+    NUMBER = 10
+    PARAMS = {"mode": ["gray", "binary"]}
+    MODALITIES = ("rgb",)
+
+    def apply_image(self, img, params, rng, modality):
+        y = C.luminance(img)
+        if params["mode"] == "binary":
+            y = np.where(y > C.otsu_threshold(y), 255.0, 0.0)
+        out = to_uint8(y)
+        return np.repeat(out[..., None], 3, axis=2) if img.ndim == 3 else out

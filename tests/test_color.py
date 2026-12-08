@@ -1,7 +1,7 @@
 import numpy as np
 
 from rgbt_aug import Box, Compose, Sample
-from rgbt_aug.augs import HistEqualization, YIQAugment
+from rgbt_aug.augs import GrayBinary, HistEqualization, YIQAugment
 
 
 def make_sample(w=96, h=80):
@@ -40,3 +40,10 @@ def test_hist_equalization_both_modes():
 def test_yiq_lift_brightens():
     s, out = check_common(YIQAugment, y_lift=(30.0, 30.0), iq_scale=(1.0, 1.0))
     assert out.rgb.mean() > s.rgb.mean() + 20
+
+
+def test_gray_and_binary():
+    _, g = check_common(GrayBinary, mode="gray")
+    assert np.array_equal(g.rgb[..., 0], g.rgb[..., 1])
+    _, b = check_common(GrayBinary, mode="binary")
+    assert set(np.unique(b.rgb)) <= {0, 255}

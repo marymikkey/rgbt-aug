@@ -27,3 +27,8 @@ def test_clahe_close_to_cv2():
     img = cv2.GaussianBlur(rng.integers(0, 80, (128, 128)).astype(np.uint8), (0, 0), 3)
     ref = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(img).astype(float)
     assert np.abs(C.clahe(img.astype(float), 8, 2.0) - ref).mean() < 4.0
+def test_otsu_matches_cv2():
+    v = np.concatenate([rng.normal(50, 10, 500), rng.normal(180, 15, 500)])
+    u8 = v.clip(0, 255).astype(np.uint8)
+    t, _ = cv2.threshold(u8, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    assert abs(C.otsu_threshold(u8.astype(float)) - t) <= 1

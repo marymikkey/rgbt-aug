@@ -76,3 +76,16 @@ def clahe(x: np.ndarray, tiles: int = 8, clip: float = 2.0) -> np.ndarray:
     c = luts[y1[:, None], x0[None, :], v]
     d = luts[y1[:, None], x1[None, :], v]
     return (a * (1 - wx) + b * wx) * (1 - wy) + (c * (1 - wx) + d * wx) * wy
+
+
+def otsu_threshold(x: np.ndarray) -> float:
+    v = np.clip(np.rint(x), 0, 255).astype(np.int64)
+    hist = np.bincount(v.ravel(), minlength=256).astype(np.float64)
+    p = hist / hist.sum()
+    omega = np.cumsum(p)
+    mu = np.cumsum(p * np.arange(256))
+    mu_t = mu[-1]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        sigma_b = (mu_t * omega - mu) ** 2 / (omega * (1 - omega))
+    sigma_b = np.nan_to_num(sigma_b)
+    return float(np.argmax(sigma_b))
