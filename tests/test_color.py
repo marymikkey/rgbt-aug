@@ -1,7 +1,8 @@
 import numpy as np
+import pytest
 
 from rgbt_aug import Box, Compose, Sample
-from rgbt_aug.augs import GrayBinary, HistEqualization, YIQAugment
+from rgbt_aug.augs import GrayBinary, HistEqualization, StatColorTransfer, YIQAugment
 
 
 def make_sample(w=96, h=80):
@@ -47,3 +48,17 @@ def test_gray_and_binary():
     assert np.array_equal(g.rgb[..., 0], g.rgb[..., 1])
     _, b = check_common(GrayBinary, mode="binary")
     assert set(np.unique(b.rgb)) <= {0, 255}
+
+
+def test_stat_color_transfer(tmp_path):
+    s, out = check_common(StatColorTransfer, strength=(1.0, 1.0), lift=(30.0, 30.0))
+    assert out.rgb.mean() > s.rgb.mean() + 20
+    ref = tmp_path / "ref.json"
+    ref.write_text('{"rgb_mean": [60, 60, 60], "rgb_std": [10, 10, 10]}')
+    _, out = check_common(StatColorTransfer, strength=(1.0, 1.0), reference=str(ref))
+    assert abs(out.rgb.mean() - 60) < 3
+
+
+def test_missing_reference_fails_early():
+    with pytest.raises(FileNotFoundError):
+        StatColorTransfer(reference="no/such/file.json")

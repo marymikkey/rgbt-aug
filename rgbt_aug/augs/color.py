@@ -2,6 +2,9 @@
 colour restoration.
 """
 
+import json
+from functools import lru_cache
+from pathlib import Path
 import numpy as np
 
 from ..base import Augmentation, to_uint8
@@ -61,3 +64,47 @@ class GrayBinary(Augmentation):
             y = np.where(y > C.otsu_threshold(y), 255.0, 0.0)
         out = to_uint8(y)
         return np.repeat(out[..., None], 3, axis=2) if img.ndim == 3 else out
+
+
+@lru_cache(maxsize=4)
+def load_reference(path: str) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+class _UsesReference:
+    def check_reference(self):
+        ref = self.ranges.get("reference")
+        if ref and not Path(ref).exists():
+            raise FileNotFoundError(f"{type(self).__name__}: {ref} not found, "
+                                    "run scripts.reference_stats first or set reference: null")
+
+
+class StatColorTransfer(_UsesReference, Augmentation):
+    """Statistical colour correction: match per-channel mean/std to low-light references.
+
+    With a reference file the target is its mean/std; strength blends source and target
+    statistics. Without one the mean is lifted by `lift` DN and std is kept.
+    """
+
+    NUMBER = 8
+    PARAMS = {"strength": (0.3, 1.0), "lift": (10.0, 40.0), "reference": None}
+    MODALITIES = ("rgb",)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.check_reference()
+
+    def apply_image(self, img, params, rng, modality):
+        x = img.astype(np.float64).reshape(-1, img.shape[-1] if img.ndim == 3 else 1)
+        mu, sd = x.mean(0), x.std(0) + 1e-6
+        if params["reference"]:
+            ref = load_reference(params["reference"])
+            t_mu = np.asarray(ref["rgb_mean"], dtype=np.float64)
+            t_sd = np.asarray(ref["rgb_std"], dtype=np.float64)
+        else:
+            t_mu, t_sd = mu + params["lift"], sd
+        s = params["strength"]
+        t_mu = (1 - s) * mu + s * t_mu
+        t_sd = (1 - s) * sd + s * t_sd
+        out = (x - mu) / sd * t_sd + t_mu
+        return to_uint8(out.reshape(img.shape))
