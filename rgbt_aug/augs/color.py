@@ -9,6 +9,7 @@ import numpy as np
 
 from ..base import Augmentation, to_uint8
 from ..ops import color as C
+from ..ops import filters as F
 
 
 class HistEqualization(Augmentation):
@@ -108,3 +109,45 @@ class StatColorTransfer(_UsesReference, Augmentation):
         t_sd = (1 - s) * sd + s * t_sd
         out = (x - mu) / sd * t_sd + t_mu
         return to_uint8(out.reshape(img.shape))
+
+
+class ColorRestoration(_UsesReference, Augmentation):
+    """Colour restoration from night references: chroma (I, Q) looked up by luminance.
+
+    Y is smoothed first (mandatory step), then I and Q are taken from the reference table
+    for that Y level and blended with the frame's own chroma by `strength`. Without a
+    reference file the table is built from the frame itself.
+    """
+
+    NUMBER = 11
+    PARAMS = {"strength": (0.3, 0.8), "smooth_sigma": (1.0, 3.0), "reference": None}
+    MODALITIES = ("rgb",)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.check_reference()
+
+    @staticmethod
+    def table_from_yiq(yiq: np.ndarray, bins: int = 32) -> dict:
+        y = yiq[..., 0].ravel()
+        idx = np.clip((y / 256 * bins).astype(int), 0, bins - 1)
+        cnt = np.bincount(idx, minlength=bins)
+        i_mean = np.bincount(idx, yiq[..., 1].ravel(), minlength=bins) / np.maximum(cnt, 1)
+        q_mean = np.bincount(idx, yiq[..., 2].ravel(), minlength=bins) / np.maximum(cnt, 1)
+        return {"bins": bins, "i": i_mean.tolist(), "q": q_mean.tolist(), "count": cnt.tolist()}
+
+    def apply_image(self, img, params, rng, modality):
+        yiq = C.rgb_to_yiq(img.astype(np.float64))
+        y_s = F.gaussian_blur(yiq[..., 0], params["smooth_sigma"])
+        if params["reference"]:
+            table = load_reference(params["reference"])["chroma_table"]
+        else:
+            table = self.table_from_yiq(yiq)
+        bins = table["bins"]
+        centers = (np.arange(bins) + 0.5) * 256 / bins
+        i_new = np.interp(y_s, centers, np.asarray(table["i"]))
+        q_new = np.interp(y_s, centers, np.asarray(table["q"]))
+        s = params["strength"]
+        yiq[..., 1] = (1 - s) * yiq[..., 1] + s * F.gaussian_blur(i_new, params["smooth_sigma"])
+        yiq[..., 2] = (1 - s) * yiq[..., 2] + s * F.gaussian_blur(q_new, params["smooth_sigma"])
+        return to_uint8(C.yiq_to_rgb(yiq))

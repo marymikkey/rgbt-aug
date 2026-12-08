@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from rgbt_aug import Box, Compose, Sample
-from rgbt_aug.augs import GrayBinary, HistEqualization, StatColorTransfer, YIQAugment
+from rgbt_aug.augs import ColorRestoration, GrayBinary, HistEqualization, StatColorTransfer, YIQAugment
 
 
 def make_sample(w=96, h=80):
@@ -62,3 +62,14 @@ def test_stat_color_transfer(tmp_path):
 def test_missing_reference_fails_early():
     with pytest.raises(FileNotFoundError):
         StatColorTransfer(reference="no/such/file.json")
+
+
+def test_color_restoration(tmp_path):
+    check_common(ColorRestoration)
+    table = {"bins": 4, "i": [0, 10, 20, 30], "q": [0, -5, -10, -15]}
+    ref = tmp_path / "ref.json"
+    ref.write_text('{"chroma_table": ' + str(table).replace("'", '"') + "}")
+    s = make_sample()
+    s.rgb[:] = 128
+    out = Compose([ColorRestoration(strength=(0.8, 0.8), reference=str(ref))])(s, 0)
+    assert not np.array_equal(out.rgb[..., 0], out.rgb[..., 2])
