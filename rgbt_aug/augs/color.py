@@ -29,3 +29,17 @@ class HistEqualization(Augmentation):
         yiq = C.rgb_to_yiq(x)
         yiq[..., 0] = self._eq(yiq[..., 0], params)
         return to_uint8(C.yiq_to_rgb(yiq))
+
+
+class YIQAugment(Augmentation):
+    """YIQ components: lift Y by up to +40, suppress I and Q. Full RGB->YIQ->RGB cycle."""
+
+    NUMBER = 9
+    PARAMS = {"y_lift": (0.0, 40.0), "iq_scale": (0.5, 1.0)}
+    MODALITIES = ("rgb",)
+
+    def apply_image(self, img, params, rng, modality):
+        yiq = C.rgb_to_yiq(img.astype(np.float64))
+        yiq[..., 0] += params["y_lift"]
+        yiq[..., 1:] *= params["iq_scale"]
+        return to_uint8(C.yiq_to_rgb(yiq))

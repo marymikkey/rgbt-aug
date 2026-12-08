@@ -1,7 +1,7 @@
 import numpy as np
 
 from rgbt_aug import Box, Compose, Sample
-from rgbt_aug.augs import HistEqualization
+from rgbt_aug.augs import HistEqualization, YIQAugment
 
 
 def make_sample(w=96, h=80):
@@ -35,3 +35,8 @@ def test_hist_equalization_both_modes():
     for mode in ("global", "clahe"):
         s, out = check_common(HistEqualization, mode=mode)
         assert out.rgb.mean() > s.rgb.mean()
+
+
+def test_yiq_lift_brightens():
+    s, out = check_common(YIQAugment, y_lift=(30.0, 30.0), iq_scale=(1.0, 1.0))
+    assert out.rgb.mean() > s.rgb.mean() + 20
