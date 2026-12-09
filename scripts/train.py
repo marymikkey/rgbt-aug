@@ -1,7 +1,9 @@
 """Train YOLO11s on a dataset built by build_dataset.py.
 
 Built-in Ultralytics augmentations are off in every mode, so the only difference
-between modes is the data (none / geometry / full).
+between modes is the data (none / geometry / full). This includes the Albumentations
+transforms Ultralytics adds on its own when the package is installed, and the fork's
+`brightness` probability.
 
 RGB and IR train with stock Ultralytics. RGBT needs the YOLOv11-RGBT fork
 (the one used in multispectral_uav_detection): pass --fork /path/to/YOLOv11-RGBT.
@@ -29,6 +31,23 @@ TRAIN_ARGS = dict(
     cos_lr=True, patience=30, save=True, plots=True, val=True, deterministic=True,
     single_cls=True, exist_ok=False, cache=False,
 )
+
+
+def disable_albumentations(augment_module) -> list[str]:
+    """Make Ultralytics' Albumentations wrappers pass labels through unchanged.
+
+    They are switched on automatically when albumentations is installed (Blur, MedianBlur,
+    ToGray, CLAHE with p=0.01) and have no training argument to turn them off.
+    The fork adds Albumentations4C for 4-channel input.
+    """
+    patched = []
+    for name in ("Albumentations", "Albumentations4C"):
+        cls = getattr(augment_module, name, None)
+        if cls is not None:
+            cls.__call__ = lambda self, labels: labels
+            patched.append(name)
+    return patched
+
 
 FORK_MODALITIES = {
     "rgb": dict(model="ultralytics/cfg/models/11/yolo11s.yaml", use_simotm="RGB", channels=3),
@@ -68,6 +87,9 @@ def main():
     if args.fork:
         sys.path.insert(0, str(args.fork.resolve()))
     from ultralytics import YOLO
+    from ultralytics.data import augment
+
+    print(f"albumentations off: {', '.join(disable_albumentations(augment))}")
 
     name = f"{args.mode}_{args.modality}_seed{args.seed}"
     data_yaml = write_data_yaml(args.data, args.modality, args.project / "data" / f"{name}.yaml")
@@ -76,7 +98,7 @@ def main():
     if args.fork:
         spec = FORK_MODALITIES[args.modality]
         model = YOLO(str(args.fork / spec["model"]))
-        extra = dict(use_simotm=spec["use_simotm"], channels=spec["channels"])
+        extra = dict(use_simotm=spec["use_simotm"], channels=spec["channels"], brightness=0.0)
         if args.modality == "rgbt":
             extra["pairs_rgb_ir"] = ["visible", "infrared"]
     else:

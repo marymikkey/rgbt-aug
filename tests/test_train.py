@@ -1,6 +1,8 @@
+from types import SimpleNamespace
+
 import yaml
 
-from scripts.train import NO_AUG, write_data_yaml
+from scripts.train import NO_AUG, disable_albumentations, write_data_yaml
 
 
 def test_data_yaml_rgb(tmp_path):
@@ -20,3 +22,24 @@ def test_builtin_augmentations_off():
     for key in ("mosaic", "fliplr", "flipud", "hsv_h", "hsv_s", "hsv_v",
                 "degrees", "translate", "scale", "shear", "mixup"):
         assert NO_AUG[key] == 0
+
+
+def test_disable_albumentations():
+    class Albumentations:
+        def __call__(self, labels):
+            labels["img"] = "changed"
+            return labels
+
+    class Albumentations4C(Albumentations):
+        pass
+
+    module = SimpleNamespace(Albumentations=Albumentations, Albumentations4C=Albumentations4C)
+    assert disable_albumentations(module) == ["Albumentations", "Albumentations4C"]
+    for cls in (Albumentations, Albumentations4C):
+        labels = {"img": "original"}
+        assert cls()(labels) == {"img": "original"}
+
+
+def test_disable_albumentations_stock_ultralytics():
+    module = SimpleNamespace(Albumentations=type("Albumentations", (), {}))
+    assert disable_albumentations(module) == ["Albumentations"]
