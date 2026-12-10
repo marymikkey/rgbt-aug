@@ -54,6 +54,15 @@ def box_blur(x: np.ndarray, size: int) -> np.ndarray:
     return conv_separable(x, k, k)
 
 
+def disk_blur(x: np.ndarray, radius: float) -> np.ndarray:
+    r = int(np.ceil(radius))
+    if r < 1:
+        return x
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    k = (xx ** 2 + yy ** 2 <= radius ** 2).astype(np.float64)
+    return conv2d(x, k / k.sum())
+
+
 def median_filter(x: np.ndarray, size: int = 3) -> np.ndarray:
     r = size // 2
     xp = np.pad(x, r, mode="reflect")
