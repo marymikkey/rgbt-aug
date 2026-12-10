@@ -91,3 +91,39 @@ class Scale(AffineBase):
     def matrix(self, params, w, h):
         f = params["factor"]
         return about_center(np.diag([f, f, 1.0]), w, h)
+
+
+class Translate(AffineBase):
+    """Shift by a fraction of the image size."""
+
+    NUMBER = 14
+    PARAMS = {"dx": (-0.1, 0.1), "dy": (-0.1, 0.1)}
+
+    def matrix(self, params, w, h):
+        return np.array([[1, 0, params["dx"] * w], [0, 1, params["dy"] * h], [0, 0, 1]],
+                        dtype=np.float64)
+
+
+class Shear(AffineBase):
+    """Horizontal shear about the image centre, angle in degrees."""
+
+    NUMBER = 14
+    PARAMS = {"angle": (-10.0, 10.0)}
+
+    def matrix(self, params, w, h):
+        t = np.tan(np.deg2rad(params["angle"]))
+        return about_center(np.array([[1, t, 0], [0, 1, 0], [0, 0, 1]], dtype=np.float64), w, h)
+
+
+class CropResize(AffineBase):
+    """Random crop (fraction of the frame, same aspect) resized back to the full size."""
+
+    NUMBER = 14
+    PARAMS = {"frac": (0.7, 1.0), "px": (0.0, 1.0), "py": (0.0, 1.0)}
+
+    def matrix(self, params, w, h):
+        f = params["frac"]
+        x0 = params["px"] * (1 - f) * w
+        y0 = params["py"] * (1 - f) * h
+        s = 1.0 / f
+        return np.array([[s, 0, -x0 * s], [0, s, -y0 * s], [0, 0, 1]], dtype=np.float64)

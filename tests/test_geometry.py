@@ -1,7 +1,11 @@
 import numpy as np
+import pytest
 
 from rgbt_aug import Box, Compose, Sample
-from rgbt_aug.augs import HorizontalFlip, Rotate, Scale, VerticalFlip
+from rgbt_aug.augs import (CropResize, HorizontalFlip, Rotate, Scale, Shear, Translate,
+                           VerticalFlip, catalog)
+
+GEOMETRY = [cls for n, cls in catalog() if n == 14]
 
 
 def make_sample(w=96, h=80):
@@ -80,3 +84,37 @@ def test_rotate_box_contains_object():
     assert near.any()
     inside = (xs[near] >= b.x1 - 1) & (xs[near] < b.x2 + 1) & (ys[near] >= b.y1 - 1) & (ys[near] < b.y2 + 1)
     assert inside.mean() > 0.98
+
+
+def test_seven_geometric_transforms():
+    assert len(GEOMETRY) == 7
+
+
+def test_translate_boxes():
+    s = make_sample()
+    out = Compose([Translate(dx=0.1, dy=0.0)])(s, 0)
+    shift = 0.1 * s.rgb.shape[1]
+    assert np.allclose(out.boxes["rgb"][0].x1, s.boxes["rgb"][0].x1 + shift)
+
+
+def test_shear_zero_is_identity():
+    s = make_sample()
+    out = Compose([Shear(angle=0.0)])(s, 0)
+    assert np.array_equal(out.rgb, s.rgb)
+
+
+def test_crop_resize_full_frame_is_identity():
+    s = make_sample()
+    out = Compose([CropResize(frac=1.0, px=0.0, py=0.0)])(s, 0)
+    assert np.array_equal(out.rgb, s.rgb)
+    assert np.allclose(out.boxes["ir"][1].xyxy(), s.boxes["ir"][1].xyxy())
+
+
+@pytest.mark.parametrize("cls", GEOMETRY, ids=lambda c: c.__name__)
+def test_same_transform_for_both_modalities(cls):
+    s = make_sample()
+    out = Compose([cls()])(s, 11)
+    for a, b in zip(out.boxes["rgb"], out.boxes["ir"]):
+        assert np.allclose(a.xyxy(), b.xyxy())
+    # the bright IR blocks and the brighter RGB blocks move together
+    assert np.corrcoef((out.ir > 150).ravel(), (out.rgb.mean(2) > 45).ravel())[0, 1] > 0.8
