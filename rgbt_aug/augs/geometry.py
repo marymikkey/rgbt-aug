@@ -23,6 +23,13 @@ def transform_boxes(boxes, M: np.ndarray):
     return out
 
 
+def about_center(A: np.ndarray, w: int, h: int) -> np.ndarray:
+    cx, cy = w / 2, h / 2
+    T = np.array([[1, 0, cx], [0, 1, cy], [0, 0, 1]], dtype=np.float64)
+    Ti = np.array([[1, 0, -cx], [0, 1, -cy], [0, 0, 1]], dtype=np.float64)
+    return T @ A @ Ti
+
+
 class AffineBase(Augmentation):
     KIND = "pair"
     AFFECTS_BOXES = True
@@ -52,3 +59,35 @@ class HorizontalFlip(AffineBase):
 
     def matrix(self, params, w, h):
         return np.array([[-1, 0, w], [0, 1, 0], [0, 0, 1]], dtype=np.float64)
+
+
+class VerticalFlip(AffineBase):
+    """Mirror around the horizontal axis."""
+
+    NUMBER = 14
+
+    def matrix(self, params, w, h):
+        return np.array([[1, 0, 0], [0, -1, h], [0, 0, 1]], dtype=np.float64)
+
+
+class Rotate(AffineBase):
+    """Rotation about the image centre, angle in degrees."""
+
+    NUMBER = 14
+    PARAMS = {"angle": (-15.0, 15.0)}
+
+    def matrix(self, params, w, h):
+        a = np.deg2rad(params["angle"])
+        c, s = np.cos(a), np.sin(a)
+        return about_center(np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]], dtype=np.float64), w, h)
+
+
+class Scale(AffineBase):
+    """Uniform scaling about the image centre."""
+
+    NUMBER = 14
+    PARAMS = {"factor": (0.8, 1.2)}
+
+    def matrix(self, params, w, h):
+        f = params["factor"]
+        return about_center(np.diag([f, f, 1.0]), w, h)
