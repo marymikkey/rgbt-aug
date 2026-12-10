@@ -1,0 +1,9 @@
+box_filter: {min_area: 16, min_visibility: 0.3, min_side: 2}
+transforms:
+  - {name: HorizontalFlip, p: 0.5}
+  - {name: VerticalFlip, p: 0.05}
+  - {name: Rotate, p: 0.3, angle: [-15.0, 15.0]}
+  - {name: Scale, p: 0.3, factor: [0.8, 1.2]}
+  - {name: Translate, p: 0.3, dx: [-0.1, 0.1], dy: [-0.1, 0.1]}
+  - {name: Shear, p: 0.2, angle: [-10.0, 10.0]}
+  - {name: CropResize, p: 0.3, frac: [0.7, 1.0]}
