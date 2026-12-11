@@ -1,0 +1,476 @@
+[
+  {
+    "class": "GaussianNoise",
+    "number": 1,
+    "kind": "photometric",
+    "params": {
+      "sigma_rgb": [
+        3.0,
+        12.0
+      ],
+      "sigma_ir": [
+        1.0,
+        3.0
+      ]
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "Additive Gaussian noise, independent per channel and per modality."
+  },
+  {
+    "class": "RayleighNoise",
+    "number": 2,
+    "kind": "photometric",
+    "params": {
+      "scale": [
+        2.0,
+        10.0
+      ]
+    },
+    "p": 1.0,
+    "modalities": [
+      "ir"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "Additive Rayleigh noise on IR: positive, imitates hot pixels."
+  },
+  {
+    "class": "ExponentialNoise",
+    "number": 3,
+    "kind": "photometric",
+    "params": {
+      "scale": [
+        5.0,
+        15.0
+      ]
+    },
+    "p": 1.0,
+    "modalities": [
+      "ir"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "Additive exponential noise on IR."
+  },
+  {
+    "class": "MeanFilter",
+    "number": 4,
+    "kind": "photometric",
+    "params": {
+      "size": 3
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "Box (mean) filter, 3x3 as the base step against amplified noise."
+  },
+  {
+    "class": "GaussianFilter",
+    "number": 5,
+    "kind": "photometric",
+    "params": {
+      "sigma": [
+        0.8,
+        2.5
+      ]
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "Gaussian blur, kernel radius ceil(3 sigma)."
+  },
+  {
+    "class": "MedianFilter",
+    "number": 6,
+    "kind": "photometric",
+    "params": {
+      "size": 3
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "Median filter 3x3."
+  },
+  {
+    "class": "HistEqualization",
+    "number": 7,
+    "kind": "photometric",
+    "params": {
+      "mode": [
+        "global",
+        "clahe"
+      ],
+      "tiles": 8,
+      "clip": 2.0
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "Histogram equalization: RGB on Y (YIQ), IR on intensity."
+  },
+  {
+    "class": "StatColorTransfer",
+    "number": 8,
+    "kind": "photometric",
+    "params": {
+      "strength": [
+        0.3,
+        1.0
+      ],
+      "lift": [
+        10.0,
+        40.0
+      ],
+      "reference": null
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "Statistical colour correction: match per-channel mean/std to low-light references."
+  },
+  {
+    "class": "YIQAugment",
+    "number": 9,
+    "kind": "photometric",
+    "params": {
+      "y_lift": [
+        0.0,
+        40.0
+      ],
+      "iq_scale": [
+        0.5,
+        1.0
+      ]
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "YIQ components: lift Y by up to +40, suppress I and Q. Full RGB->YIQ->RGB cycle."
+  },
+  {
+    "class": "GrayBinary",
+    "number": 10,
+    "kind": "photometric",
+    "params": {
+      "mode": [
+        "gray",
+        "binary"
+      ]
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "RGB -> Gray or RGB -> Binary (Otsu threshold) to isolate the silhouette."
+  },
+  {
+    "class": "ColorRestoration",
+    "number": 11,
+    "kind": "photometric",
+    "params": {
+      "strength": [
+        0.3,
+        0.8
+      ],
+      "smooth_sigma": [
+        1.0,
+        3.0
+      ],
+      "reference": null
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "Colour restoration from night references: chroma (I, Q) looked up by luminance."
+  },
+  {
+    "class": "EdgeUnsharp",
+    "number": 12,
+    "kind": "photometric",
+    "params": {
+      "operator": [
+        "sobel",
+        "prewitt"
+      ],
+      "k": [
+        0.3,
+        0.9
+      ],
+      "sigma": 1.0
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "Unsharp masking weighted by Sobel or Prewitt gradient magnitude."
+  },
+  {
+    "class": "PatchBlend",
+    "number": 13,
+    "kind": "pair",
+    "params": {
+      "size": [
+        48,
+        128
+      ],
+      "border_frac": [
+        0.0,
+        0.5
+      ],
+      "n": [
+        1,
+        4
+      ],
+      "layout": [
+        "random",
+        "checker"
+      ],
+      "max_cover": 0.2
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "Copy square patches inside the frame and blend them in with a soft border."
+  },
+  {
+    "class": "CropResize",
+    "number": 14,
+    "kind": "pair",
+    "params": {
+      "frac": [
+        0.7,
+        1.0
+      ],
+      "px": [
+        0.0,
+        1.0
+      ],
+      "py": [
+        0.0,
+        1.0
+      ]
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": true,
+    "deterministic_with_seed": true,
+    "doc": "Random crop (fraction of the frame, same aspect) resized back to the full size."
+  },
+  {
+    "class": "HorizontalFlip",
+    "number": 14,
+    "kind": "pair",
+    "params": {},
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": true,
+    "deterministic_with_seed": true,
+    "doc": "Mirror around the vertical axis."
+  },
+  {
+    "class": "Rotate",
+    "number": 14,
+    "kind": "pair",
+    "params": {
+      "angle": [
+        -15.0,
+        15.0
+      ]
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": true,
+    "deterministic_with_seed": true,
+    "doc": "Rotation about the image centre, angle in degrees."
+  },
+  {
+    "class": "Scale",
+    "number": 14,
+    "kind": "pair",
+    "params": {
+      "factor": [
+        0.8,
+        1.2
+      ]
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": true,
+    "deterministic_with_seed": true,
+    "doc": "Uniform scaling about the image centre."
+  },
+  {
+    "class": "Shear",
+    "number": 14,
+    "kind": "pair",
+    "params": {
+      "angle": [
+        -10.0,
+        10.0
+      ]
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": true,
+    "deterministic_with_seed": true,
+    "doc": "Horizontal shear about the image centre, angle in degrees."
+  },
+  {
+    "class": "Translate",
+    "number": 14,
+    "kind": "pair",
+    "params": {
+      "dx": [
+        -0.1,
+        0.1
+      ],
+      "dy": [
+        -0.1,
+        0.1
+      ]
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": true,
+    "deterministic_with_seed": true,
+    "doc": "Shift by a fraction of the image size."
+  },
+  {
+    "class": "VerticalFlip",
+    "number": 14,
+    "kind": "pair",
+    "params": {},
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": true,
+    "deterministic_with_seed": true,
+    "doc": "Mirror around the horizontal axis."
+  },
+  {
+    "class": "BilateralFilter",
+    "number": 15,
+    "kind": "photometric",
+    "params": {
+      "radius": [
+        3,
+        7
+      ],
+      "sigma_s": [
+        10.0,
+        50.0
+      ],
+      "sigma_r": [
+        10.0,
+        50.0
+      ]
+    },
+    "p": 1.0,
+    "modalities": [
+      "rgb",
+      "ir"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "Bilateral filter: edge-preserving smoothing, range weight on luminance."
+  },
+  {
+    "class": "IRSimulation",
+    "number": 16,
+    "kind": "pair",
+    "params": {
+      "polarity": [
+        "white_hot",
+        "black_hot"
+      ],
+      "gamma": [
+        0.5,
+        2.0
+      ],
+      "tonemap": [
+        0.0,
+        1.0
+      ],
+      "netd_mk": [
+        20.0,
+        80.0
+      ],
+      "mk_per_dn": 40.0,
+      "blur_sigma": [
+        0.5,
+        1.5
+      ],
+      "defocus": [
+        0.0,
+        2.0
+      ]
+    },
+    "p": 1.0,
+    "modalities": [
+      "ir"
+    ],
+    "affects_boxes": false,
+    "deterministic_with_seed": true,
+    "doc": "Pseudo-IR from RGB written into the IR slot."
+  }
+]
