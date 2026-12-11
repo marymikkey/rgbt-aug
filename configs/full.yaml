@@ -1,0 +1,27 @@
+# Geometry first, then IR simulation (it overwrites the IR frame), then the rest.
+# reference: path to the JSON from scripts/reference_stats.py, or null.
+box_filter: {min_area: 16, min_visibility: 0.3, min_side: 2}
+difficult: {max_mean: 20.0, max_std: 6.0}
+transforms:
+  - {name: HorizontalFlip, p: 0.5}
+  - {name: VerticalFlip, p: 0.05}
+  - {name: Rotate, p: 0.3, angle: [-15.0, 15.0]}
+  - {name: Scale, p: 0.3, factor: [0.8, 1.2]}
+  - {name: Translate, p: 0.3, dx: [-0.1, 0.1], dy: [-0.1, 0.1]}
+  - {name: Shear, p: 0.2, angle: [-10.0, 10.0]}
+  - {name: CropResize, p: 0.3, frac: [0.7, 1.0]}
+  - {name: IRSimulation, p: 0.05}
+  - {name: PatchBlend, p: 0.2, size: [48, 128], layout: [random, checker]}
+  - {name: HistEqualization, p: 0.2, mode: [global, clahe]}
+  - {name: StatColorTransfer, p: 0.2, reference: out/reference_stats.json}
+  - {name: YIQAugment, p: 0.3}
+  - {name: ColorRestoration, p: 0.1, reference: out/reference_stats.json}
+  - {name: GrayBinary, p: 0.05}
+  - {name: EdgeUnsharp, p: 0.2}
+  - {name: GaussianNoise, p: 0.3}
+  - {name: RayleighNoise, p: 0.15}
+  - {name: ExponentialNoise, p: 0.15}
+  - {name: MeanFilter, p: 0.1}
+  - {name: GaussianFilter, p: 0.15}
+  - {name: MedianFilter, p: 0.1}
+  - {name: BilateralFilter, p: 0.05}
