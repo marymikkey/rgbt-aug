@@ -1,0 +1,22 @@
+01_GaussianNoise.png: {'rgb': {'sigma_rgb': 5.428080423874833, 'sigma_ir': 1.0819470478723894}, 'ir': {'sigma_rgb': 3.082251220030607, 'sigma_ir': 1.4822294214919425}}
+02_RayleighNoise.png: {'ir': {'scale': 4.1582937101109625}}
+03_ExponentialNoise.png: {'ir': {'scale': 7.697867137638703}}
+04_MeanFilter.png: {'rgb': {'size': 3}, 'ir': {'size': 3}}
+05_GaussianFilter.png: {'rgb': {'sigma': 1.2586374133985796}, 'ir': {'sigma': 0.869654990691531}}
+06_MedianFilter.png: {'rgb': {'size': 3}, 'ir': {'size': 3}}
+07_HistEqualization.png: {'rgb': {'mode': 'clahe', 'tiles': 8, 'clip': 2.0}, 'ir': {'mode': 'global', 'tiles': 8, 'clip': 2.0}}
+08_StatColorTransfer.png: {'rgb': {'strength': 0.4888506996347092, 'lift': 11.22920571808584, 'reference': 'out/reference_stats.json'}}
+09_YIQAugment.png: {'rgb': {'y_lift': 10.791468550554812, 'iq_scale': 0.5204867619680973}}
+10_GrayBinary.png: {'rgb': {'mode': 'binary'}}
+11_ColorRestoration.png: {'rgb': {'strength': 0.43489335688193514, 'smooth_sigma': 1.0819470478723894, 'reference': 'out/reference_stats.json'}}
+12_EdgeUnsharp.png: {'rgb': {'operator': 'prewitt', 'k': 0.3245841143617168, 'sigma': 1.0}, 'ir': {'operator': 'sobel', 'k': 0.30991658131711747, 'sigma': 1.0}}
+13_PatchBlend.png: {'rgb': {'size': 89, 'border_frac': 0.020486761968097345, 'n': 2, 'layout': 'random', 'max_cover': 0.2, 'placed': [[19, 164, 771, 240], [969, 607, 733, 715]]}, 'ir': {'size': 89, 'border_frac': 0.020486761968097345, 'n': 2, 'layout': 'random', 'max_cover': 0.2, 'placed': [[19, 164, 771, 240], [969, 607, 733, 715]]}}
+14_CropResize.png: {'rgb': {'frac': 0.780936014129161, 'px': 0.04097352393619469, 'py': 0.016527635528529094}, 'ir': {'frac': 0.780936014129161, 'px': 0.04097352393619469, 'py': 0.016527635528529094}}
+14_HorizontalFlip.png: {'rgb': {}, 'ir': {}}
+14_Rotate.png: {'rgb': {'angle': -6.90639858708389}, 'ir': {'angle': -6.90639858708389}}
+14_Scale.png: {'rgb': {'factor': 0.9079146855055481}, 'ir': {'factor': 0.9079146855055481}}
+14_Shear.png: {'rgb': {'angle': -4.604265724722594}, 'ir': {'angle': -4.604265724722594}}
+14_Translate.png: {'rgb': {'dx': -0.04604265724722594, 'dy': -0.09180529521276107}, 'ir': {'dx': -0.04604265724722594, 'dy': -0.09180529521276107}}
+14_VerticalFlip.png: {'rgb': {}, 'ir': {}}
+15_BilateralFilter.png: {'rgb': {'radius': 5, 'sigma_s': 11.638940957447787, 'sigma_r': 10.661105421141164}, 'ir': {'radius': 4, 'sigma_s': 42.530809568010895, 'sigma_r': 46.51022309110887}}
+16_IRSimulation.png: {'ir': {'polarity': 'black_hot', 'gamma': 0.5614602859042921, 'tonemap': 0.016527635528529094, 'netd_mk': 68.79621435201634, 'mk_per_dn': 40.0, 'blur_sigma': 1.4127555772777218, 'defocus': 1.2132715515343597}}
