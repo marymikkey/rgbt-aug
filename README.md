@@ -11,7 +11,7 @@ pip install -r requirements.txt
 pytest -q
 ```
 
-Для обучения RGBT нужен форк YOLOv11-RGBT (тот же, что в `multispectral_uav_detection`). RGB и ИК обучаются на обычной Ultralytics.
+Для обучения RGBT нужен форк YOLOv11-RGBT. RGB и ИК обучаются на обычной Ultralytics.
 
 ## Данные
 
@@ -24,7 +24,7 @@ LLVIP/
   Annotations/<id>.xml
 ```
 
-Координаты в исходных VOC 1-based, включительные. Разбиение train/val по сценам лежит в `splits/` (взято из `multispectral_uav_detection`), test — официальный.
+Координаты в исходных VOC 1-based, включительные. Разбиение train/val по сценам лежит в `splits/`, test — официальный.
 
 ## Алгоритмы
 

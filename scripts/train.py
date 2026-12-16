@@ -5,8 +5,7 @@ between modes is the data (none / geometry / full). This includes the Albumentat
 transforms Ultralytics adds on its own when the package is installed, and the fork's
 `brightness` probability.
 
-RGB and IR train with stock Ultralytics. RGBT needs the YOLOv11-RGBT fork
-(the one used in multispectral_uav_detection): pass --fork /path/to/YOLOv11-RGBT.
+RGB and IR train with stock Ultralytics. RGBT needs the YOLOv11-RGBT fork: pass --fork /path/to/YOLOv11-RGBT.
 
     python -m scripts.train --data out/yolo_none --mode none --modality rgb
     python -m scripts.train --data out/yolo_full --mode full --modality rgbt --fork ~/YOLOv11-RGBT
@@ -25,7 +24,7 @@ NO_AUG = dict(
     flipud=0.0, fliplr=0.0, mosaic=0.0, close_mosaic=0, mixup=0.0, copy_paste=0.0,
 )
 
-# Schedule as in multispectral_uav_detection/experiments/llvip/common.py
+# Training schedule
 TRAIN_ARGS = dict(
     imgsz=640, epochs=100, batch=32, workers=8, optimizer="AdamW", lr0=0.001, lrf=0.1,
     cos_lr=True, patience=30, save=True, plots=True, val=True, deterministic=True,
