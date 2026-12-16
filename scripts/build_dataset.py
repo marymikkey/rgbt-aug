@@ -1,6 +1,6 @@
 """Build a YOLO dataset for one training mode.
 
-Layout (as in multispectral_uav_detection, images and labels side by side):
+Layout (images and labels side by side):
     <out>/{visible,infrared}/{train_split,val_split,test}/<id>.jpg + <id>.txt
 
 train_split = original train frames + every frame of the --aug folders.
